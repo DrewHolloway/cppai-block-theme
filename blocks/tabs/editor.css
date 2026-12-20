@@ -1,0 +1,26 @@
+/* Editor only: tabs are listed one under another so every panel can be edited. */
+.cppai-editor-label {
+	margin-bottom: 0.5rem;
+	color: var(--wp--preset--color--gray-500, #7a7a8a);
+	font: 500 0.75rem/1.4 var(--wp--preset--font-family--inter, sans-serif);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.cppai-editor-tabs__list > .block-editor-block-list__block + .block-editor-block-list__block { margin-top: 0.75rem; }
+
+.cppai-editor-tab {
+	border: 1px solid var(--wp--preset--color--gray-200, #dadadf);
+	background: var(--wp--preset--color--white, #fff);
+}
+
+.cppai-editor-tab__title {
+	padding: 0.75rem 1.25rem;
+	border-bottom: 1px solid var(--wp--preset--color--gray-200, #dadadf);
+	border-left: 3px solid var(--wp--preset--color--blue, #0066cc);
+	background: var(--wp--preset--color--gray-100, #f0f0f5);
+	color: var(--wp--preset--color--primary, #0e112d);
+	font-weight: 600;
+}
+
+.cppai-editor-tab__content { padding: 1.25rem; }

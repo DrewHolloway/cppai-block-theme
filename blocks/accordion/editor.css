@@ -1,0 +1,26 @@
+/* Editor only: every item is shown open so it can be edited. */
+.cppai-editor-accordion .cppai-editor-label {
+	margin-bottom: 0.5rem;
+	color: var(--wp--preset--color--gray-500, #7a7a8a);
+	font: 500 0.75rem/1.4 var(--wp--preset--font-family--inter, sans-serif);
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.cppai-editor-accordion__list { border-top: 1px solid var(--wp--preset--color--gray-200, #dadadf); }
+
+.cppai-editor-accordion-item {
+	border-bottom: 1px solid var(--wp--preset--color--gray-200, #dadadf);
+	border-left: 3px solid var(--wp--preset--color--blue, #0066cc);
+	background: var(--wp--preset--color--white, #fff);
+}
+
+.cppai-editor-accordion-item__title {
+	padding: 1rem 1.25rem 0.5rem 1rem;
+	color: var(--wp--preset--color--primary, #0e112d);
+	font-family: var(--wp--preset--font-family--poppins, inherit);
+	font-size: var(--wp--preset--font-size--large, 1.15rem);
+	font-weight: 500;
+}
+
+.cppai-editor-accordion-item__content { padding: 0 1.25rem 1.25rem 1rem; }

@@ -1,0 +1,17 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cppai/tab",
+	"title": "Tab",
+	"category": "design",
+	"icon": "index-card",
+	"description": "One tab: a label and the content shown when it is selected.",
+	"parent": [ "cppai/tabs" ],
+	"textdomain": "cppai",
+	"attributes": {
+		"title": { "type": "string", "default": "" }
+	},
+	"supports": { "html": false, "reusable": false },
+	"editorScript": "cppai-blocks-editor",
+	"render": "file:./render.php"
+}

@@ -1,0 +1,38 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "cppai/accordion",
+	"title": "Accordion",
+	"category": "design",
+	"icon": "list-view",
+	"description": "Questions or sections that open and close, such as an FAQ.",
+	"keywords": [
+		"accordion",
+		"faq",
+		"toggle",
+		"collapse"
+	],
+	"textdomain": "cppai",
+	"attributes": {
+		"singleOpen": {
+			"type": "boolean",
+			"default": true
+		}
+	},
+	"supports": {
+		"align": [
+			"wide",
+			"full"
+		],
+		"anchor": true,
+		"html": false,
+		"spacing": {
+			"margin": true
+		}
+	},
+	"editorScript": "cppai-blocks-editor",
+	"viewScript": "cppai-accordion-view",
+	"style": "file:./style.css",
+	"editorStyle": "file:./editor.css",
+	"render": "file:./render.php"
+}

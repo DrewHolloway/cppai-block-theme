@@ -1,0 +1,102 @@
+/**
+ * CPP.AI Accordion. Square, hairline-ruled rows; hover and open states use the
+ * same 3px blue indicator language as the tabs block.
+ */
+.wp-block-cppai-accordion {
+	--cppai-acc-rule: var(--wp--preset--color--gray-200, #dadadf);
+	--cppai-acc-accent: var(--wp--preset--color--blue, #0066cc);
+	--cppai-acc-text: var(--wp--preset--color--primary, #0e112d);
+	border-top: 1px solid var(--cppai-acc-rule);
+}
+
+.wp-block-cppai-accordion-item {
+	border-bottom: 1px solid var(--cppai-acc-rule);
+	border-left: 3px solid transparent;
+	transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.wp-block-cppai-accordion-item__title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1.25rem 1.25rem 1.25rem 1rem;
+	color: var(--cppai-acc-text);
+	font-family: var(--wp--preset--font-family--poppins, inherit);
+	font-size: var(--wp--preset--font-size--large, 1.15rem);
+	font-weight: 500;
+	line-height: 1.35;
+	list-style: none;
+	cursor: pointer;
+}
+
+.wp-block-cppai-accordion-item__title::-webkit-details-marker { display: none; }
+.wp-block-cppai-accordion-item__title::marker { content: ""; }
+
+.wp-block-cppai-accordion-item__label :is(strong, b) { font-weight: inherit; }
+
+/* Plus that turns into a minus. */
+.wp-block-cppai-accordion-item__icon {
+	position: relative;
+	flex: 0 0 auto;
+	width: 1.75rem;
+	height: 1.75rem;
+	border: 1px solid var(--wp--preset--color--gray-300, #babaca);
+	transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.wp-block-cppai-accordion-item__icon::before,
+.wp-block-cppai-accordion-item__icon::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 0.75rem;
+	height: 2px;
+	background: currentColor;
+	transform: translate(-50%, -50%);
+	transition: transform 0.2s ease;
+}
+
+.wp-block-cppai-accordion-item__icon::after {
+	transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.wp-block-cppai-accordion-item:hover {
+	border-left-color: var(--wp--preset--color--gray-300, #babaca);
+	background: var(--wp--preset--color--gray-100, #f0f0f5);
+}
+
+.wp-block-cppai-accordion-item[open] {
+	border-left-color: var(--cppai-acc-accent);
+	background: var(--wp--preset--color--white, #fff);
+}
+
+.wp-block-cppai-accordion-item[open] .wp-block-cppai-accordion-item__icon {
+	border-color: var(--cppai-acc-accent);
+	background: var(--cppai-acc-accent);
+	color: var(--wp--preset--color--white, #fff);
+}
+
+.wp-block-cppai-accordion-item[open] .wp-block-cppai-accordion-item__icon::after {
+	transform: translate(-50%, -50%) rotate(0deg);
+}
+
+.wp-block-cppai-accordion-item__title:focus-visible {
+	outline: 2px solid var(--cppai-acc-accent);
+	outline-offset: -2px;
+}
+
+.wp-block-cppai-accordion-item__content {
+	padding: 0 1.25rem 1.5rem 1rem;
+}
+
+.wp-block-cppai-accordion-item__content > :first-child { margin-top: 0; }
+.wp-block-cppai-accordion-item__content > :last-child { margin-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-cppai-accordion-item,
+	.wp-block-cppai-accordion-item__icon,
+	.wp-block-cppai-accordion-item__icon::before,
+	.wp-block-cppai-accordion-item__icon::after { transition: none; }
+}

@@ -1,0 +1,736 @@
+/*
+Theme Name: CPP.AI
+Theme URI: https://cpp.ai/
+Author: cpp.ai LLC
+Author URI: https://cpp.ai/
+Description: Block theme for cpp.ai. Converted from Gutenberg Grid Theme: theme.json presets, HTML templates, header and footer template parts, and a real CSS grid for page layout.
+Version: 2.0.0
+Requires at least: 6.6
+Tested up to: 6.9
+Requires PHP: 7.4
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: cppai
+Tags: block-patterns, full-site-editing, wide-blocks, custom-colors, editor-style, featured-images
+*/
+
+/* ==========================================================================
+   1. Legacy aliases
+   Old custom classes (.code-block, .hero-code, etc.) used these names.
+   They now point at the theme.json presets, so there is one source of truth.
+   ========================================================================== */
+:root {
+	--primary: var(--wp--preset--color--primary);
+	--blue: var(--wp--preset--color--blue);
+	--white: var(--wp--preset--color--white);
+	--base: var(--wp--preset--color--base);
+	--code-bg: var(--wp--custom--code--bg);
+	--font-mono: var(--wp--preset--font-family--mono);
+	--radius-sm: var(--wp--custom--radius--sm);
+	--radius-md: var(--wp--custom--radius--md);
+	--radius-lg: var(--wp--custom--radius--lg);
+	--shadow-xl: var(--wp--preset--shadow--xl);
+
+	/* Grid tokens */
+	--cppai-gutter: var(--wp--preset--spacing--60);
+	--cppai-content: var(--wp--style--global--content-size, 1250px);
+	--cppai-wide: var(--wp--style--global--wide-size, 1400px);
+}
+
+/* ==========================================================================
+   2. Base
+   ========================================================================== */
+html {
+	font-size: 16px;
+	-webkit-text-size-adjust: 100%;
+	scroll-behavior: smooth;
+	overflow-wrap: break-word;
+}
+
+@media (min-width: 768px) {
+	html {
+		font-size: 16px;
+		scroll-padding-top: 6.5rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html { scroll-behavior: auto; }
+}
+
+body { overflow-x: clip; }
+
+img {
+	max-width: 100%;
+	height: auto;
+}
+
+a {
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.1em;
+	transition: color var(--wp--custom--transition--normal), background-color var(--wp--custom--transition--normal), opacity var(--wp--custom--transition--normal);
+}
+
+:where(.wp-site-blocks *:focus-visible) {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+h1, h2, h3, h4, h5, h6, blockquote, caption, figcaption, p {
+	text-wrap: pretty;
+}
+
+.more-link { display: block; }
+
+/* ==========================================================================
+   3. Page grid
+   The old theme set grid-column: 1 / -1 on .alignfull/.alignwide/covers but
+   never had a grid parent. This is that grid, for real.
+
+   Named lines:  full | wide | content | wide | full
+   Used on page/front-page content (.cppai-grid) and on legacy groups
+   (groups saved before the conversion, which WordPress renders as
+   "flow" layout). Groups made in the new editor use WordPress's own
+   constrained layout and are left alone.
+   ========================================================================== */
+.cppai-grid,
+.cppai-grid > .wp-block-group.is-layout-flow {
+	--_pad: var(--cppai-gutter);
+	--_side: calc((var(--cppai-wide) - var(--cppai-content)) / 2);
+	display: grid;
+	grid-template-columns:
+		[full-start] minmax(var(--_pad), 1fr)
+		[wide-start] minmax(0, var(--_side))
+		[content-start] min(100% - (var(--_pad) * 2), var(--cppai-content))
+		[content-end] minmax(0, var(--_side))
+		[wide-end] minmax(var(--_pad), 1fr)
+		[full-end];
+	row-gap: 0;
+}
+
+.cppai-grid > *,
+.cppai-grid > .wp-block-group.is-layout-flow > * {
+	grid-column: content;
+	min-width: 0;
+}
+
+.cppai-grid > .alignwide,
+.cppai-grid > .wp-block-group.is-layout-flow > .alignwide { grid-column: wide; }
+
+/* Top-level groups and covers span the full width (as before), with their
+   own content kept on the content track. */
+.cppai-grid > .alignfull,
+.cppai-grid > .wp-block-group,
+.cppai-grid > .wp-block-cover,
+.cppai-grid > .wp-block-cb-carousel-v2,
+.cppai-grid > .swiper,
+.cppai-grid > .wp-block-group.is-layout-flow > .alignfull {
+	grid-column: full;
+}
+
+/* Wrapper class variants carried over from the old theme. */
+.wp-block-group.narrow { --wp--style--global--content-size: var(--wp--custom--narrow-size); }
+.cppai-grid > .wp-block-group.narrow.is-layout-flow { --cppai-content: var(--wp--custom--narrow-size); }
+.cppai-grid > .wp-block-group.alignwide.is-layout-flow { --cppai-content: var(--cppai-wide); grid-column: full; }
+.cppai-grid > .wp-block-group.alignfull.is-layout-flow > * { grid-column: full; }
+
+/* Root padding is handled by the grid's gutters inside .cppai-grid. */
+.cppai-grid.has-global-padding { padding-left: 0; padding-right: 0; }
+
+/* Two-thirds / one-third split. The old rule set columns but not display:grid. */
+@media (min-width: 768px) {
+	.t-two-of-three {
+		display: grid;
+		grid-template-columns: 2fr 1fr;
+		gap: var(--wp--preset--spacing--40);
+	}
+	.t-two-of-three > * { margin: 0; }
+}
+
+.wp-block-columns.larger-gap { gap: 3rem; }
+
+/* Header, main and footer sit flush (no block gap between them). */
+.wp-site-blocks > * + * { margin-block-start: 0; }
+
+/* ==========================================================================
+   4. Header
+   ========================================================================== */
+.site-header-wrap {
+	position: sticky;
+	top: 0;
+	z-index: 100;
+}
+
+.admin-bar .site-header-wrap { top: var(--wp-admin--admin-bar--height, 32px); }
+
+.site-header {
+	background: var(--wp--custom--header-bg);
+	border-bottom: 1px solid var(--wp--preset--color--gray-800);
+}
+
+/* Front page: transparent header over the hero (was body.home .site-header). */
+.site-header-wrap.is-overlay {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+.site-header-wrap.is-overlay .site-header {
+	background: transparent;
+	border-bottom-color: transparent;
+}
+
+.site-header .wp-block-site-logo img { width: 150px; }
+
+.site-header .wp-block-navigation-item__content:hover { opacity: 0.8; }
+
+/* Top-level items: same spacing as the old Max Mega Menu (15px either side). */
+.site-header .wp-block-navigation .wp-block-navigation__container > .wp-block-navigation-item > .wp-block-navigation-item__content {
+	padding: 0.6rem 0.9375rem;
+}
+
+/* Dropdowns (desktop): light panel with dark links, opening left-aligned under
+   their parent. !important is needed to beat the Navigation block's overlay colour
+   classes, which it also applies to dropdowns. */
+@media (min-width: 600px) {
+	.site-header .wp-block-navigation .wp-block-navigation__submenu-container {
+		left: 0 !important;
+		right: auto !important;
+		min-width: 14rem;
+		padding: 0.4rem 0;
+		color: var(--wp--preset--color--base) !important;
+		background: var(--wp--preset--color--white) !important;
+		border: 0;
+		border-top: 3px solid var(--wp--preset--color--blue);
+		box-shadow: var(--wp--preset--shadow--lg);
+	}
+
+	.site-header .wp-block-navigation .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+		display: block;
+		width: 100%;
+		padding: 0.55rem 1rem;
+		font-size: 0.875rem;
+		line-height: 1.4;
+		color: var(--wp--preset--color--base) !important;
+	}
+
+	.site-header .wp-block-navigation .wp-block-navigation__submenu-container .wp-block-navigation-item__content:hover,
+	.site-header .wp-block-navigation .wp-block-navigation__submenu-container .wp-block-navigation-item__content[aria-current="page"] {
+		opacity: 1;
+		color: var(--wp--preset--color--blue) !important;
+		background: var(--wp--preset--color--gray-100);
+	}
+
+	/* Keep the dropdown arrow next to its label. */
+	.site-header .wp-block-navigation .wp-block-navigation__container > .has-child > .wp-block-navigation-item__content { padding-right: 0.3rem; }
+	.site-header .wp-block-navigation .wp-block-navigation__container > .has-child > .wp-block-navigation__submenu-icon { margin: 0 0.9375rem 0 0; }
+}
+
+/* Current page in the top bar. */
+.site-header .wp-block-navigation__container > .current-menu-item > .wp-block-navigation-item__content,
+.site-header .wp-block-navigation__container > .current-menu-ancestor > .wp-block-navigation-item__content { color: var(--wp--preset--color--l-blue); }
+
+/* Mobile overlay menu: dark panel, larger tap targets, submenus indented. */
+.site-header .wp-block-navigation__responsive-container.is-menu-open {
+	padding: var(--wp--preset--spacing--50) var(--wp--preset--spacing--40);
+}
+
+.site-header .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
+	padding: 0.5rem 0;
+	font-size: 1.125rem;
+	color: var(--wp--preset--color--white);
+}
+
+.site-header .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container {
+	padding: 0 0 0 1rem;
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+}
+
+.site-header .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
+	font-size: 1rem;
+	color: var(--wp--preset--color--gray-300);
+	background: transparent;
+}
+
+.wp-block-navigation .wp-block-navigation-submenu .wp-block-navigation-item:not(:last-child) { margin-bottom: 3px; }
+.wp-block-navigation .wp-block-navigation-item .wp-block-navigation-item__content { outline-offset: 4px; }
+.wp-block-navigation .wp-block-navigation-item ul.wp-block-navigation__submenu-container .wp-block-navigation-item__content { outline-offset: 0; }
+
+/* ==========================================================================
+   5. Footer
+   ========================================================================== */
+.site-footer {
+	background: var(--wp--custom--header-bg);
+	border-top: 1px solid var(--wp--preset--color--gray-800);
+	margin-top: -1px;
+}
+
+.site-footer ul {
+	padding: 0;
+	list-style: none;
+}
+
+.site-footer li { margin-bottom: 0.7em; }
+
+.site-footer a:where(:not(.wp-element-button)) {
+	color: var(--wp--preset--color--gray-400);
+	text-decoration: none;
+}
+
+.site-footer a:where(:not(.wp-element-button)):hover { color: var(--wp--preset--color--white); }
+
+/* ==========================================================================
+   6. Blog cards, single posts
+   ========================================================================== */
+.post-card {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	overflow: hidden;
+	text-align: center;
+}
+
+.post-card .wp-block-post-excerpt { flex-grow: 1; }
+
+.post-card .wp-block-read-more,
+.read-more-btn {
+	display: inline-block;
+	align-self: center;
+	padding: 0.6rem 1.2rem;
+	background: #111;
+	color: #fff;
+	text-decoration: none;
+	border-radius: var(--radius-sm);
+}
+
+.post-card .wp-block-read-more:hover,
+.read-more-btn:hover { background: var(--base); color: #fff; }
+
+.back-link a {
+	display: inline-block;
+	padding: 0.4rem 0.8rem;
+	font-size: 0.9rem;
+	color: #111;
+	text-decoration: none;
+	background: var(--wp--preset--color--f-grey);
+	border-radius: var(--radius-sm);
+}
+
+.back-link a:hover { background: #ddd; }
+
+/* ==========================================================================
+   7. Covers and buttons
+   ========================================================================== */
+/* Front page: push the hero's content below the transparent header. This adds to the
+   cover's own padding, so the padding set in the editor still takes effect. */
+.site-header-wrap.is-overlay ~ main .wp-block-cover.home-cover > .wp-block-cover__inner-container,
+.site-header-wrap.is-overlay ~ main .wp-block-post-content > .wp-block-cover:first-child > .wp-block-cover__inner-container {
+	margin-top: 5.5rem;
+}
+
+.wp-block-cover h1.wp-block-heading { margin: 0; }
+
+.wp-block-cover.geo-pattern .wp-block-cover__background {
+	background-image: url(/wp-content/uploads/pattern-1.svg);
+	background-position: 15% 27%;
+	background-size: 156px;
+}
+
+/* Button system: standard size is in theme.json. Large and Outline keep the same shape. */
+.wp-block-button.is-style-large .wp-block-button__link {
+	padding: 1.25rem 2.5rem;
+	font-size: 1.0625rem;
+}
+
+.wp-block-button.is-style-outline > .wp-block-button__link {
+	padding: calc(0.875rem - 2px) calc(1.75rem - 2px);
+	border: 2px solid currentColor;
+}
+
+/* ==========================================================================
+   8. Code samples (custom HTML blocks)
+   ========================================================================== */
+.code-block,
+.hero-code {
+	background: var(--code-bg);
+	border: 1px solid var(--wp--preset--color--gray-800);
+	border-radius: var(--radius-lg);
+	padding: 2rem;
+	color: var(--wp--preset--color--gray-300);
+	overflow-x: auto;
+}
+
+.hero-code {
+	box-shadow: var(--shadow-xl);
+	text-align: left;
+}
+
+.code-block pre,
+.hero-code pre { margin: 0; overflow-x: auto; }
+
+.code-block code,
+.hero-code code {
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+	line-height: 1.8;
+}
+
+.hero-code code { font-size: 0.875rem; line-height: 1.7; }
+
+.code-keyword { color: var(--wp--custom--code--keyword); }
+.code-string  { color: var(--wp--custom--code--string); }
+.code-comment { color: var(--wp--custom--code--comment); font-style: italic; }
+.code-class   { color: var(--wp--custom--code--class); }
+
+/* ==========================================================================
+   9. Scroll reveal (only when JS + motion allowed; see assets/js/reveal.js)
+   Full-width bands stay in place (so no white strips show while they wait);
+   only their contents fade and rise. Button rows and .reveal blocks animate whole.
+   ========================================================================== */
+.js-reveal:not(.reveal-done) .wp-block-post-content > .wp-block-group:not(.in-view) > *,
+.js-reveal:not(.reveal-done) :is(.wp-block-post-content > .wp-block-buttons, .reveal):not(.in-view) {
+	opacity: 0;
+	transform: translateY(20px);
+}
+
+.js-reveal .wp-block-post-content > .wp-block-group > *,
+.js-reveal :is(.wp-block-post-content > .wp-block-buttons, .reveal) {
+	transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.editor-styles-wrapper .reveal { opacity: 1 !important; transform: none !important; }
+
+/* ==========================================================================
+   10. Plugins
+   ========================================================================== */
+
+/* Contact Form 7 */
+.wpcf7 {
+	max-width: 100%;
+	margin: 1.5em auto;
+	color: var(--base);
+}
+
+.wpcf7 :is(input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="number"], textarea, select) {
+	width: 100%;
+	padding: 1em 0.6em;
+	margin-bottom: 0.2em;
+	font: inherit;
+	border: 1px solid #848484;
+	border-radius: 0;
+	box-sizing: border-box;
+	transition: border-color 0.3s ease;
+}
+
+.wpcf7 :is(input, textarea, select):focus {
+	border-color: var(--blue);
+	outline: 2px solid color-mix(in srgb, var(--blue) 30%, transparent);
+	outline-offset: 0;
+}
+
+.wpcf7 input[type="submit"] {
+	padding: 0.5em 1.5em;
+	font-size: 1.1rem;
+	font-weight: 600;
+	color: #000;
+	background: #fff;
+	border: 2px solid #000;
+	border-radius: 1px;
+	cursor: pointer;
+	transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.wpcf7 input[type="submit"]:hover { background: #000; color: #fff; }
+
+.wpcf7 .wpcf7-not-valid-tip {
+	color: #d63638;
+	font-size: 0.9em;
+	margin: -0.8em 0 1em;
+}
+
+.wpcf7 .wpcf7-mail-sent-ok {
+	color: #2d7a2d;
+	font-weight: 700;
+	margin-bottom: 1em;
+}
+
+/* Contact office cards: tight inside, even 1rem gap between cards (spacer blocks between them are ignored). */
+.wp-block-group.contact-segment { padding: 1.5rem 1.75rem; }
+.wp-block-group.contact-segment .wp-block-group { padding-top: 0; padding-bottom: 0; }
+.wp-block-group.contact-segment p:empty { display: none; }
+.wp-block-group.contact-segment > * + * { margin-block-start: 0.75rem; }
+.wp-block-group.contact-segment .wp-block-quote { margin-inline: 0; }
+.wp-block-group.contact-segment + .wp-block-spacer { display: none; }
+.wp-block-group.contact-segment + .wp-block-spacer + .contact-segment,
+.wp-block-group.contact-segment + .contact-segment { margin-block-start: 1rem; }
+
+/* Carousel block (hero slider): no empty pagination strip when there is only one slide. */
+.wp-block-cb-carousel-v2.cb-single-slide .swiper { margin-bottom: 0; }
+.wp-block-cb-carousel-v2.cb-single-slide .cb-pagination { display: none; }
+
+/* Swiper sliders */
+.swiper h1.wp-block-heading { margin-top: 0; }
+
+@media (max-width: 768px) {
+	.swiper-slide .wp-block-cover { padding: 0 !important; }
+	.swiper-slide .wp-block-cover h1.wp-block-heading { font-size: 45px !important; }
+}
+
+/* Max Mega Menu (default header). Hide stray empty paragraphs so the menu centres with the logo. */
+.site-header #mega-menu-wrap-main-menu > p:empty { display: none; }
+#mega-menu-wrap-main-menu #mega-menu-main-menu > li.mega-menu-item > a.mega-menu-link { font-size: 15px; }
+
+/* Yoast breadcrumbs (if the Yoast breadcrumb block or shortcode is used) */
+.yoast-breadcrumbs,
+nav.yoast-breadcrumb { font-size: 0.9rem; margin-bottom: 1.5rem; }
+
+/* Nested legacy groups kept the old 3rem side padding (top-level ones get it from the grid gutters). */
+:where(.wp-block-group .wp-block-group.is-layout-flow) {
+	padding-left: var(--wp--preset--spacing--60);
+	padding-right: var(--wp--preset--spacing--60);
+}
+
+/* Full-width sections stack flush, as they did before (no block gap between coloured bands). */
+.cppai-grid > :is(.wp-block-group, .wp-block-cover, .alignfull, .wp-block-cb-carousel-v2, .swiper),
+.cppai-grid > :is(.wp-block-group, .wp-block-cover, .alignfull, .wp-block-cb-carousel-v2, .swiper) + * {
+	margin-block-start: 0;
+}
+
+/* ==========================================================================
+   11. Visual refinements (Dec 2026)
+   ========================================================================== */
+
+/* --- 1. Card columns ------------------------------------------------------
+   Block style "Cards" on a Columns block (Styles panel), and applied
+   automatically to the existing .t-four-items columns (home: Our Expertise). */
+:is(.wp-block-columns.is-style-cards, .wp-block-columns.t-four-items) {
+	gap: var(--wp--preset--spacing--40);
+}
+
+:is(.wp-block-columns.is-style-cards, .wp-block-columns.t-four-items) > .wp-block-column {
+	position: relative;
+	padding: var(--wp--preset--spacing--50) var(--wp--preset--spacing--40);
+	background: var(--wp--preset--color--white);
+	border: 1px solid var(--wp--preset--color--gray-200);
+	transition: transform var(--wp--custom--transition--normal), box-shadow var(--wp--custom--transition--normal), border-color var(--wp--custom--transition--normal);
+}
+
+:is(.wp-block-columns.is-style-cards, .wp-block-columns.t-four-items) > .wp-block-column::before {
+	content: "";
+	position: absolute;
+	inset: -1px -1px auto;
+	height: 3px;
+	background: var(--wp--preset--color--blue);
+	transform: scaleX(0);
+	transform-origin: left;
+	transition: transform var(--wp--custom--transition--normal);
+}
+
+:is(.wp-block-columns.is-style-cards, .wp-block-columns.t-four-items) > .wp-block-column:hover {
+	transform: translateY(-3px);
+	box-shadow: var(--wp--preset--shadow--lg);
+	border-color: var(--wp--preset--color--gray-300);
+}
+
+:is(.wp-block-columns.is-style-cards, .wp-block-columns.t-four-items) > .wp-block-column:hover::before { transform: scaleX(1); }
+
+:is(.wp-block-columns.is-style-cards, .wp-block-columns.t-four-items) .wp-block-image img { height: 72px !important; width: auto !important; }
+
+/* Tablet: 2 by 2 instead of four squeezed columns. */
+@media (min-width: 782px) and (max-width: 1100px) {
+	:is(.wp-block-columns.is-style-cards, .wp-block-columns.t-four-items) { flex-wrap: wrap !important; }
+	:is(.wp-block-columns.is-style-cards, .wp-block-columns.t-four-items) > .wp-block-column {
+		flex: 0 1 calc(50% - var(--wp--preset--spacing--40) / 2) !important;
+		box-sizing: border-box;
+	}
+}
+
+/* --- 2. Testimonials ------------------------------------------------------
+   Block style "Testimonials" on a Columns block, and applied automatically to
+   columns whose paragraphs are a bold quote followed by an italic name. */
+:is(.wp-block-columns.is-style-testimonials, .wp-block-columns:has(> .wp-block-column > p > strong + br + em)) {
+	gap: var(--wp--preset--spacing--40);
+}
+
+:is(.wp-block-columns.is-style-testimonials, .wp-block-columns:has(> .wp-block-column > p > strong + br + em)) > .wp-block-column {
+	padding: var(--wp--preset--spacing--50);
+	background: rgba(255, 255, 255, 0.04);
+	border-left: 3px solid var(--wp--preset--color--blue);
+}
+
+:is(.wp-block-columns.is-style-testimonials, .wp-block-columns:has(> .wp-block-column > p > strong + br + em)) p > strong:first-child {
+	display: block;
+	margin-bottom: var(--wp--preset--spacing--30);
+	font-size: 1.125rem;
+	font-weight: 500;
+	line-height: 1.55;
+}
+
+:is(.wp-block-columns.is-style-testimonials, .wp-block-columns:has(> .wp-block-column > p > strong + br + em)) p em {
+	font-size: 0.875rem;
+	font-style: normal;
+	color: var(--wp--preset--color--gray-300);
+	letter-spacing: 0.02em;
+}
+
+:is(.wp-block-columns.is-style-testimonials, .wp-block-columns:has(> .wp-block-column > p > strong + br + em)) p > br { display: none; }
+
+/* --- 4. Section headings ---------------------------------------------------
+   Every section's first H2 gets a short blue rule above it. For a text label,
+   add a paragraph above the H2 and pick Styles > "Eyebrow". */
+.wp-block-post-content > .wp-block-group > h2.wp-block-heading:first-child::before,
+.wp-block-post-content > .wp-block-group > .is-style-eyebrow + h2.wp-block-heading::before {
+	content: "";
+	display: block;
+	width: 48px;
+	height: 3px;
+	margin: 0 0 var(--wp--preset--spacing--30);
+	background: var(--wp--preset--color--blue);
+}
+
+.wp-block-post-content > .wp-block-group > h2.wp-block-heading.has-text-align-center::before { margin-inline: auto; }
+
+/* With an eyebrow label, the label replaces the rule. */
+.wp-block-post-content > .wp-block-group > .is-style-eyebrow + h2.wp-block-heading::before { display: none; }
+
+p.is-style-eyebrow {
+	margin-bottom: var(--wp--preset--spacing--20);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--blue);
+}
+
+:is(.has-base-background-color, .has-primary-background-color, .has-primary-dark-background-color, .has-dark-background-color, .has-dark-alt-background-color, .has-blue-background-color) > .wp-block-heading::before { background: var(--wp--preset--color--l-blue) !important; }
+:is(.has-base-background-color, .has-primary-background-color, .has-primary-dark-background-color, .has-dark-background-color, .has-dark-alt-background-color, .has-blue-background-color) > p.is-style-eyebrow { color: var(--wp--preset--color--l-blue); }
+
+/* --- 5. Footer ------------------------------------------------------------- */
+.site-footer h3.wp-block-heading {
+	color: var(--wp--preset--color--white) !important;
+	font-size: 1rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+}
+
+.site-footer .footer-bottom {
+	padding-top: var(--wp--preset--spacing--40);
+	border-top: 1px solid var(--wp--preset--color--gray-800);
+}
+
+/* --- 6. Header: blur, and slimmer once scrolled ---------------------------- */
+.site-header {
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+	background: rgba(10, 10, 15, 0.85);
+	transition: padding var(--wp--custom--transition--normal), background-color var(--wp--custom--transition--normal), border-color var(--wp--custom--transition--normal);
+}
+
+.site-header .wp-block-site-logo img { transition: width var(--wp--custom--transition--normal); }
+
+.is-scrolled .site-header {
+	padding-top: 0.15rem !important;
+	padding-bottom: 0.15rem !important;
+}
+
+.is-scrolled .site-header .wp-block-site-logo img { width: 120px; }
+
+/* Front page: transparent over the hero, then fixed and dark once scrolled. */
+.site-header-wrap.is-overlay { position: fixed; }
+.site-header-wrap.is-overlay .site-header { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.is-scrolled .site-header-wrap.is-overlay .site-header {
+	background: rgba(10, 10, 15, 0.85);
+	border-bottom-color: var(--wp--preset--color--gray-800);
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.site-header, .site-header .wp-block-site-logo img,
+	:is(.wp-block-columns.is-style-cards, .wp-block-columns.t-four-items) > .wp-block-column { transition: none; }
+	:is(.wp-block-columns.is-style-cards, .wp-block-columns.t-four-items) > .wp-block-column:hover { transform: none; }
+}
+
+/* --- 7. Cookie Notice plugin ----------------------------------------------- */
+#cookie-notice {
+	font-family: var(--wp--preset--font-family--inter);
+	background: rgba(10, 10, 15, 0.92) !important;
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+	border-top: 1px solid var(--wp--preset--color--gray-800);
+}
+
+#cookie-notice .cookie-notice-container {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--wp--preset--spacing--40);
+	padding: var(--wp--preset--spacing--30) var(--wp--preset--spacing--60);
+	font-size: 0.875rem;
+	color: var(--wp--preset--color--gray-200) !important;
+}
+
+#cookie-notice .cn-text-container { margin: 0; }
+
+#cookie-notice .cn-button:not(.cn-button-custom) {
+	margin: 0;
+	padding: 0.6rem 1.5rem;
+	font-family: inherit;
+	font-size: 0.875rem;
+	font-weight: 500;
+	letter-spacing: 0;
+	text-transform: none;
+	line-height: 1.2;
+	color: var(--wp--preset--color--white);
+	background: var(--wp--preset--color--blue) !important;
+	border: 0;
+	border-radius: 9999px;
+	transition: background-color var(--wp--custom--transition--fast);
+}
+
+#cookie-notice .cn-button:not(.cn-button-custom):hover { background: var(--wp--preset--color--primary-dark) !important; }
+
+#cookie-notice .cn-close-icon { position: static; transform: none; margin: 0; }
+
+@media (max-width: 600px) {
+	#cookie-notice .cookie-notice-container { flex-direction: column; text-align: center; padding-inline: var(--wp--preset--spacing--40); }
+}
+
+/* --- Button hover: a diagonal colour sweep from left to right ---------------
+   Uses background-image, so it sits on top of whatever background colour the
+   button has in the editor. Sweep colour: navy on light sections, light blue
+   (with navy text) on dark sections and covers, blue for white buttons. */
+.wp-block-button__link,
+.wp-element-button {
+	--btn-sweep: var(--wp--preset--color--primary);
+	--btn-sweep-text: var(--wp--preset--color--white);
+	background-image: linear-gradient(115deg, var(--btn-sweep) 0 50%, transparent 50% 100%);
+	background-size: 260% 100%;
+	background-position: 100% 0;
+	background-repeat: no-repeat;
+	transition: background-position 0.5s cubic-bezier(0.65, 0, 0.35, 1), color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.wp-block-button__link:is(:hover, :focus-visible),
+.wp-element-button:is(:hover, :focus-visible) {
+	background-position: 0 0;
+	color: var(--btn-sweep-text) !important;
+	box-shadow: 0 6px 18px rgba(14, 17, 45, 0.25);
+}
+
+.wp-block-button__link.has-white-background-color { --btn-sweep: var(--wp--preset--color--blue); }
+
+:is(.wp-block-cover, .has-base-background-color, .has-primary-background-color, .has-primary-dark-background-color, .has-dark-background-color, .has-dark-alt-background-color, .has-gray-900-background-color, .site-footer) .wp-block-button__link:not(.has-white-background-color) {
+	--btn-sweep: var(--wp--preset--color--l-blue);
+	--btn-sweep-text: var(--wp--preset--color--primary);
+}
+
+/* Outline buttons fill with navy (or light blue on dark sections) and turn white. */
+.is-style-outline > .wp-block-button__link:is(:hover, :focus-visible) { border-color: var(--btn-sweep); }
+
+@media (prefers-reduced-motion: reduce) {
+	.wp-block-button__link,
+	.wp-element-button { transition: color 0.2s ease; }
+}
